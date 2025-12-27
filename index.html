@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>こねこポストの小さなお手紙</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pink: #ffd6e8;
+      --pink-deep: #ff9fbe;
+      --yellow: #fff3c4;
+      --lavender: #e7dcff;
+      --mint: #d7f4eb;
+      --brown: #8b5b4a;
+      --text-main: #5a3a3a;
+      --shadow-soft: 0 10px 25px rgba(0, 0, 0, 0.12);
+      --radius-xl: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top left, var(--pink) 0, #ffeef6 40%, #fffaf0 75%, #f5f0ff 100%);
+      font-family: "Kosugi Maru", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text-main);
+    }
+
+    .app {
+      width: min(420px, 100vw - 32px);
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-soft);
+      padding: 20px 18px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bg-bubbles::before,
+    .bg-bubbles::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.25;
+      z-index: -1;
+    }
+
+    .bg-bubbles::before {
+      width: 180px;
+      height: 180px;
+      background: var(--pink);
+      top: -70px;
+      right: -40px;
+    }
+
+    .bg-bubbles::after {
+      width: 160px;
+      height: 160px;
+      background: var(--lavender);
+      bottom: -60px;
+      left: -30px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      text-align: center;
+      letter-spacing: 0.08em;
+    }
+
+    .subtitle {
+      margin-top: 4px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #8b6f6f;
+    }
+
+    .bgm-toggle-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .bgm-toggle {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      background: linear-gradient(135deg, #e7dcff, #d7f4eb);
+      color: #5a3a3a;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.2s ease;
+    }
+
+    .bgm-toggle:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    .cat {
+      text-align: center;
+      margin: 12px 0 6px;
+      animation: catFloat 3s ease-in-out infinite;
+    }
+
+    .cat img {
+      width: 160px;
+      max-width: 70vw;
+      height: auto;
+      border-radius: 26px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+      display: block;
+      margin: 0 auto;
+    }
+
+    .question {
+      text-align: center;
+      font-size: 1.1rem;
+      margin: 10px 0 14px;
+    }
+
+    .mood-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .mood-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .mood-button {
+      flex: 1;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.2s ease;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .mood-button span.icon {
+      font-size: 1.1rem;
+    }
+
+    .mood-happy {
+      background: linear-gradient(135deg, #ffe0f0, #ffe9c6);
+    }
+
+    .mood-tired {
+      background: linear-gradient(135deg, #e7dcff, #e0f2ff);
+    }
+
+    .mood-hungry {
+      background: linear-gradient(135deg, #fff3c4, #ffd6b3);
+    }
+
+    .mood-button:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .hint {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #9b7a7a;
+      margin-top: 4px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .envelope-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 210px;
+      padding: 10px 0 4px;
+    }
+
+    .envelope {
+      width: 160px;
+      height: 110px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #ffe9f4, #f8d6e9);
+      position: relative;
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+      animation: float 2.3s ease-in-out infinite;
+    }
+
+    .envelope::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #ffd6e8, #ffeef6);
+      clip-path: polygon(0 0, 50% 62%, 100% 0, 100% 0, 0 0);
+    }
+
+    .envelope::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #ffe9f4, #f7cfe6);
+      clip-path: polygon(0 100%, 50% 40%, 100% 100%, 0 100%);
+    }
+
+    .envelope-heart {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -20%);
+      width: 34px;
+      height: 30px;
+      background: #ffb1c9;
+      clip-path: path("M16.5 30 C-8 12 6 -4 16.5 6 C27 -4 41 12 16.5 30 Z");
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .envelope-label {
+      margin-top: 12px;
+      font-size: 0.95rem;
+      color: #8b6f6f;
+    }
+
+    .result-card {
+      background: linear-gradient(135deg, #fff7fb, #fffaf0);
+      border-radius: var(--radius-xl);
+      padding: 14px 14px 16px;
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-tag {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      font-size: 0.7rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 214, 232, 0.9);
+      border: 1px solid rgba(255, 159, 190, 0.4);
+    }
+
+    .result-mood {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      font-size: 0.8rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(215, 244, 235, 0.9);
+      border: 1px solid rgba(158, 220, 200, 0.6);
+    }
+
+    .result-body {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .result-cat {
+      flex-shrink: 0;
+    }
+
+    .result-cat img {
+      width: 72px;
+      height: auto;
+      border-radius: 20px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+      display: block;
+    }
+
+    .result-texts {
+      flex: 1;
+      font-size: 0.95rem;
+    }
+
+    .healing-text {
+      line-height: 1.6;
+      margin-bottom: 8px;
+    }
+
+    .lucky-label {
+      font-size: 0.8rem;
+      color: #8b6f6f;
+      margin-bottom: 2px;
+    }
+
+    .lucky-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fff3c4, #ffe0f0);
+      font-size: 0.9rem;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .buttons-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      justify-content: center;
+    }
+
+    .primary-btn,
+    .secondary-btn {
+      border-radius: 999px;
+      border: none;
+      padding: 9px 14px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #ffb1c9, #ff9fbe);
+      color: #fff;
+    }
+
+    .secondary-btn {
+      background: linear-gradient(135deg, #e7dcff, #d7f4eb);
+      color: #5a3a3a;
+    }
+
+    .primary-btn:active,
+    .secondary-btn:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    .copy-message {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #8b6f6f;
+      min-height: 1.1em;
+      margin-top: 4px;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #b08f8f;
+      margin-top: 10px;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes catFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    @media (max-width: 480px) {
+      .app {
+        padding: 18px 14px 20px;
+      }
+      h1 {
+        font-size: 1.25rem;
+      }
+      .cat img {
+        width: 140px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app bg-bubbles">
+    <h1>こねこポストの小さなお手紙</h1>
+    <div class="subtitle">こねこ郵便やさんから、いまのきみにだけひみつのおたよりがとどくよ。</div>
+
+    <div class="bgm-toggle-wrapper">
+      <button id="btn-bgm" type="button" class="bgm-toggle">
+        <span>♪ BGMをならす</span>
+      </button>
+    </div>
+
+    <div class="cat" aria-hidden="true">
+      <!-- 同じフォルダにある koneko-post.png を読み込む -->
+      <img src="koneko-post.png"
+           alt="こねこ郵便やさんのイラスト"
+           onerror="this.style.display='none'; this.parentElement.innerText='🐱';" />
+    </div>
+
+    <!-- Start Screen -->
+    <section id="screen-start" class="screen active" aria-live="polite">
+      <div class="question">いまのきぶんは どう？</div>
+      <div class="mood-buttons">
+        <button class="mood-button mood-happy" data-mood="うれしい">
+          <span class="icon">✨</span>
+          <span>うれしい</span>
+        </button>
+        <div class="mood-row">
+          <button class="mood-button mood-tired" data-mood="つかれた">
+            <span class="icon">💤</span>
+            <span>つかれた</span>
+          </button>
+          <button class="mood-button mood-hungry" data-mood="おなかすいた">
+            <span class="icon">🍪</span>
+            <span>おなかすいた</span>
+          </button>
+        </div>
+      </div>
+      <div class="hint">ボタンをおすと、こねこポストから おてがみがとどくニャ。</div>
+    </section>
+
+    <!-- Envelope Animation Screen -->
+    <section id="screen-envelope" class="screen" aria-hidden="true">
+      <div class="envelope-wrapper">
+        <div class="envelope">
+          <div class="envelope-heart"></div>
+        </div>
+        <div class="envelope-label">こねこが こころをこめて おてがみを はこんでいるよ…</div>
+      </div>
+    </section>
+
+    <!-- Result Screen -->
+    <section id="screen-result" class="screen" aria-live="polite">
+      <div class="result-card">
+        <div class="result-tag">こねこポストからのおたより</div>
+        <div id="result-mood" class="result-mood"></div>
+        <div class="result-body">
+          <div class="result-cat">
+            <!-- 結果画面にも同じ画像を表示 -->
+            <img src="koneko-post.png"
+                 alt="こねこ郵便やさんのイラスト"
+                 onerror="this.style.display='none'; this.parentElement.innerText='🐱';" />
+          </div>
+          <div class="result-texts">
+            <div id="healing-text" class="healing-text"></div>
+            <div class="lucky-label">きょうのラッキーアイテム</div>
+            <div id="lucky-item" class="lucky-item">...</div>
+          </div>
+        </div>
+      </div>
+      <div class="buttons-row">
+        <button id="btn-retry" class="primary-btn">
+          <span>もういちど うらなう</span>
+        </button>
+        <button id="btn-copy" class="secondary-btn">
+          <span>結果をコピーして</span>
+          <span>おともだちにおしえる</span>
+        </button>
+      </div>
+      <div id="copy-message" class="copy-message"></div>
+      <div class="footer-note">※ コピーしたら、メッセージアプリやノートに はりつけてみてね。</div>
+    </section>
+
+    <!-- 同じフォルダの bgm.mp3 を再生 -->
+    <audio id="bgm" src="bgm.mp3" loop></audio>
+  </div>
+
+  <script>
+    // ==== お手紙データ（20種類） ====
+    const letters = [
+      { message: "きみの笑顔は、ひだまりみたいに暖かいニャ。", item: "お花のシール" },
+      { message: "今日もがんばったね。えらすぎるニャ！", item: "ふわふわのタオル" },
+      { message: "ゆっくり休んで、いい夢を見るんだニャ。", item: "水色のペン" },
+      { message: "きみがそばにいるだけで、みんな幸せニャよ。", item: "いちご味のアメ" },
+      { message: "深呼吸して、空を見上げてみるニャ。", item: "お気に入りのキーホルダー" },
+      { message: "大丈夫、きみの味方はここ（こねこ）にいるニャ。", item: "キラキラした石" },
+      { message: "今日はおいしいものを食べて、お腹いっぱいにニャれ！", item: "リボンがついたヘアゴム" },
+      { message: "失敗しても平気ニャ。こねこは何度でも転ぶニャ。", item: "動物の形の消しゴム" },
+      { message: "きみの優しさは、ちゃんと誰かに届いてるニャ。", item: "ハート型のメモ帳" },
+      { message: "焦らなくていいニャ。きみのペースで進むニャ。", item: "流れ星のイラスト" },
+      { message: "今日は自分を一番に甘やかしてあげるニャ。", item: "温かいココア" },
+      { message: "きみのキラキラした瞳、とっても素敵だニャ。", item: "ピンク色のノート" },
+      { message: "嫌なことは、しっぽを振って追い払うニャ！", item: "四つ葉のクローバー" },
+      { message: "世界でたった一人のきみを、こねこは大好きニャ。", item: "カラフルなマスキングテープ" },
+      { message: "明日はもっといい日になる予感がするニャ。", item: "貝殻の形をした小物" },
+      { message: "きみが笑うと、お花が咲いたみたいだニャ。", item: "チェック柄のハンカチ" },
+      { message: "泣きたいときは、こねこの背中をなでるニャ。", item: "鈴のついたお守り" },
+      { message: "冒険に出かける準備はいいニャ？応援してるニャ！", item: "お日様のにおい" },
+      { message: "きみの手は、魔法の手ニャ。何でもできるニャ。", item: "星形のクリップ" },
+      { message: "ずっとずっと、きみの幸せを願ってるニャ。", item: "ガラスの小瓶" },
+    ];
+
+    // ==== 要素取得 ====
+    const screenStart = document.getElementById("screen-start");
+    const screenEnvelope = document.getElementById("screen-envelope");
+    const screenResult = document.getElementById("screen-result");
+    const moodButtons = document.querySelectorAll(".mood-button");
+    const resultMood = document.getElementById("result-mood");
+    const healingText = document.getElementById("healing-text");
+    const luckyItem = document.getElementById("lucky-item");
+    const btnRetry = document.getElementById("btn-retry");
+    const btnCopy = document.getElementById("btn-copy");
+    const copyMessage = document.getElementById("copy-message");
+    const bgm = document.getElementById("bgm");
+    const btnBgm = document.getElementById("btn-bgm");
+
+    let currentMood = "";
+    let currentLetter = null;
+    let bgmUserToggled = false;
+
+    function showScreen(target) {
+      [screenStart, screenEnvelope, screenResult].forEach((s) => {
+        s.classList.remove("active");
+        s.setAttribute("aria-hidden", "true");
+      });
+      target.classList.add("active");
+      target.removeAttribute("aria-hidden");
+    }
+
+    function drawLetter(mood) {
+      currentMood = mood;
+      const randomIndex = Math.floor(Math.random() * letters.length);
+      currentLetter = letters[randomIndex];
+
+      resultMood.textContent = `いまのきぶん：${mood}`;
+      healingText.textContent = currentLetter.message;
+      luckyItem.textContent = currentLetter.item;
+    }
+
+    async function tryPlayBgm() {
+      if (!bgm) return;
+      try {
+        bgm.volume = 0.6;
+        const p = bgm.play();
+        if (p && typeof p.then === "function") {
+          await p;
+        }
+      } catch (e) {
+        console.warn("BGM play failed", e);
+      }
+    }
+
+    function handleMoodClick(event) {
+      const mood = event.currentTarget.getAttribute("data-mood") || "";
+      copyMessage.textContent = "";
+
+      // 最初のボタン操作でBGMを自動再生
+      if (!bgmUserToggled && bgm && bgm.paused) {
+        tryPlayBgm();
+        if (btnBgm) btnBgm.textContent = "♪ BGMをとめる";
+      }
+
+      showScreen(screenEnvelope);
+
+      setTimeout(() => {
+        drawLetter(mood);
+        showScreen(screenResult);
+      }, 1500);
+    }
+
+    moodButtons.forEach((btn) => {
+      btn.addEventListener("click", handleMoodClick);
+    });
+
+    btnRetry.addEventListener("click", () => {
+      currentMood = "";
+      currentLetter = null;
+      copyMessage.textContent = "";
+      showScreen(screenStart);
+    });
+
+    btnCopy.addEventListener("click", async () => {
+      if (!currentLetter) return;
+
+      const text = `『こねこポストの小さなお手紙』占いの結果
+
+きぶん：${currentMood}
+
+こねこからのメッセージ
+→ ${currentLetter.message}
+
+きょうのラッキーアイテム
+→ ${currentLetter.item}`;
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const temp = document.createElement("textarea");
+          temp.value = text;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          document.body.removeChild(temp);
+        }
+        copyMessage.textContent = "コピーできたニャ！おともだちにおしえてみてね。";
+      } catch (e) {
+        console.error(e);
+        copyMessage.textContent = "ごめんニャ…うまくコピーできなかったみたい。";
+      }
+    });
+
+    if (btnBgm && bgm) {
+      btnBgm.addEventListener("click", async () => {
+        bgmUserToggled = true;
+        if (bgm.paused) {
+          await tryPlayBgm();
+          btnBgm.textContent = "♪ BGMをとめる";
+        } else {
+          bgm.pause();
+          btnBgm.textContent = "♪ BGMをならす";
+        }
+      });
+    }
+  </script>
+</body>
+</html>
